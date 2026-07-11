@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>五子棋 Gomoku</title>
+  <link rel="icon" href="favicon.ico" sizes="any" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="app">
+    <h1 class="title">五子棋</h1>
+
+    <!-- 控制面板 -->
+    <section class="controls">
+      <div class="control-block">
+        <span class="control-label">對戰模式</span>
+        <div class="toggle-group" id="modeToggle">
+          <button type="button" class="toggle-btn active" data-mode="single">單人對戰</button>
+          <button type="button" class="toggle-btn" data-mode="pvp">雙人對戰</button>
+        </div>
+      </div>
+
+      <div class="control-block" id="difficultyBlock">
+        <span class="control-label">電腦等級</span>
+        <div class="toggle-group" id="difficultyToggle">
+          <button type="button" class="toggle-btn active" data-difficulty="easy">初級</button>
+          <button type="button" class="toggle-btn" data-difficulty="medium">中級</button>
+          <button type="button" class="toggle-btn" data-difficulty="hard">高級</button>
+        </div>
+      </div>
+
+      <div class="control-block action-block">
+        <button type="button" class="action-btn primary" id="newGameBtn">重新開始</button>
+        <button type="button" class="action-btn" id="undoBtn">悔棋</button>
+      </div>
+    </section>
+
+    <!-- 狀態列 -->
+    <p class="status-bar" id="statusBar">黑棋回合</p>
+
+    <!-- 棋盤 -->
+    <svg id="boardSvg" viewBox="0 0 660 660" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <!-- 木頭底色漸層 -->
+        <linearGradient id="woodBase" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#d9a866" />
+          <stop offset="50%" stop-color="#c89052" />
+          <stop offset="100%" stop-color="#b07a3e" />
+        </linearGradient>
+
+        <!-- 木紋：直向細紋 -->
+        <filter id="grainFilter" x="-5%" y="-5%" width="110%" height="110%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.9 0.02" numOctaves="2" seed="3" result="grain" />
+          <feColorMatrix in="grain" type="matrix"
+            values="0 0 0 0 0.45
+                    0 0 0 0 0.28
+                    0 0 0 0 0.12
+                    0 0 0 0.5 0" />
+        </filter>
+
+        <!-- 木紋：年輪曲線 -->
+        <filter id="ringFilter" x="-5%" y="-5%" width="110%" height="110%">
+          <feTurbulence type="turbulence" baseFrequency="0.012 0.04" numOctaves="4" seed="9" result="rings" />
+          <feColorMatrix in="rings" type="matrix"
+            values="0 0 0 0 0.38
+                    0 0 0 0 0.22
+                    0 0 0 0 0.08
+                    0 0 0 0.6 0" />
+        </filter>
+
+        <!-- 棋盤內框陰影 -->
+        <filter id="innerShadow" x="-10%" y="-10%" width="120%" height="120%">
+          <feGaussianBlur in="SourceAlpha" stdDeviation="3" />
+          <feOffset dx="0" dy="2" result="offsetblur" />
+          <feFlood flood-color="#000" flood-opacity="0.3" />
+          <feComposite in2="offsetblur" operator="in" />
+          <feComposite in2="SourceGraphic" operator="over" />
+        </filter>
+
+        <!-- 黑棋立體漸層 -->
+        <radialGradient id="blackPiece" cx="0.38" cy="0.32" r="0.75">
+          <stop offset="0%" stop-color="#6e6e6e" />
+          <stop offset="30%" stop-color="#333333" />
+          <stop offset="100%" stop-color="#0a0a0a" />
+        </radialGradient>
+
+        <!-- 白棋立體漸層 -->
+        <radialGradient id="whitePiece" cx="0.38" cy="0.32" r="0.75">
+          <stop offset="0%" stop-color="#ffffff" />
+          <stop offset="55%" stop-color="#ececec" />
+          <stop offset="100%" stop-color="#b8b8b8" />
+        </radialGradient>
+
+        <!-- 棋子投影 -->
+        <filter id="pieceShadow" x="-50%" y="-50%" width="200%" height="200%">
+          <feDropShadow dx="1.5" dy="2.5" stdDeviation="1.8" flood-color="#000" flood-opacity="0.5" />
+        </filter>
+      </defs>
+
+      <!-- 棋盤木底 + 紋理 -->
+      <rect x="0" y="0" width="660" height="660" rx="14" fill="url(#woodBase)" />
+      <rect x="0" y="0" width="660" height="660" rx="14" filter="url(#grainFilter)" opacity="0.4" />
+      <rect x="0" y="0" width="660" height="660" rx="14" filter="url(#ringFilter)" opacity="0.3" />
+      <rect x="3" y="3" width="654" height="654" rx="12" fill="none" stroke="#6b4423" stroke-width="2" opacity="0.6" />
+
+      <!-- 圖層 -->
+      <g id="gridLayer"></g>
+      <g id="starLayer"></g>
+      <g id="pieceLayer"></g>
+      <g id="markLayer"></g>
+    </svg>
+  </main>
+
+  <script src="game.js"></script>
+</body>
+</html>
